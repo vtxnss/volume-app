@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Neon Volume</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #1a0026, #050008, #2b003d);
+  background-size: 300% 300%;
+  animation: bg 12s ease infinite;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-family: Arial;
+}
+
+@keyframes bg {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+#circle {
+  position: relative;
+  width: 260px;
+  height: 260px;
+}
+
+.dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #bb00ff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #bb00ff;
+  animation: rotate 12s linear infinite;
+}
+
+@keyframes rotate {
+  from {transform: rotate(0deg) translate(120px);}
+  to {transform: rotate(360deg) translate(120px);}
+}
+
+#percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 44px;
+  font-weight: bold;
+  text-shadow: 0 0 20px #ff00ff;
+}
+
+.pulse {
+  animation: pulse 0.4s ease;
+}
+
+@keyframes pulse {
+  0% {transform: scale(1);}
+  50% {transform: scale(1.15);}
+  100% {transform: scale(1);}
+}
+
+.buttons {
+  margin-top: 40px;
+  display: flex;
+  gap: 20px;
+}
+
+button {
+  background: #14001f;
+  border: 2px solid #bb00ff;
+  color: white;
+  padding: 14px 24px;
+  font-size: 18px;
+  border-radius: 14px;
+  box-shadow: 0 0 20px #bb00ff;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  box-shadow: 0 0 30px #ff00ff;
+}
+</style>
+</head>
+
+<body>
+
+<div id="circle">
+  <div id="percent">0%</div>
+</div>
+
+<div class="buttons">
+  <button onclick="send('down')">🔉</button>
+  <button onclick="send('up')">🔊</button>
+  <button onclick="send('mute')">🔇</button>
+</div>
+
+<script>
+let tg = window.Telegram.WebApp;
+tg.expand();
+
+const percentText = document.getElementById("percent");
+const circle = document.getElementById("circle");
+
+// создаём точки
+for (let i = 0; i < 120; i++) {
+  let dot = document.createElement("div");
+  dot.className = "dot";
+  dot.style.transform = `rotate(${i * 3}deg) translate(120px)`;
+  dot.style.animationDelay = `${i * 0.03}s`;
+  circle.appendChild(dot);
+}
+
+function pulse() {
+  percentText.classList.remove("pulse");
+  void percentText.offsetWidth;
+  percentText.classList.add("pulse");
+}
+
+function send(cmd) {
+  tg.sendData(JSON.stringify({ action: cmd }));
+  pulse();
+}
+
+// 🔁 Получаем данные от бота (процент громкости)
+Telegram.WebApp.onEvent("web_app_data_received", function(event) {
+  let data = JSON.parse(event.data);
+  if (data.percent !== undefined) {
+    percentText.innerText = data.percent + "%";
+  }
+});
+</script>
+
+</body>
+</html>
